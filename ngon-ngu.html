@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tìm hiểu dân tộc Chăm</title>
+
+<style>
+:root{
+    --main-brown: #a65d37;
+    --bg-light: #fdf8f4;
+    --text-dark: #333;
+    --tab-bg: #fffbf9;
+    --active-tab: #f4e8e1;
+}
+body{
+    margin:0;
+    font-family:"Times New Roman", Times, serif;
+    background:var(--bg-light);
+
+    height:100vh;          /* 🔥 thêm */
+    display:flex;          /* 🔥 thêm */
+    flex-direction:column; /* 🔥 thêm */
+    overflow:hidden;       /* 🔥 thêm (không cho scroll) */
+}
+
+/* ===== HEADER ===== */
+.header{
+    background:#D28242;
+    color:white;
+    text-align:center;
+    padding:30px;
+    position:relative;
+}
+.header h1{
+    margin:0;
+    font-size:65px;
+    font-weight:700;
+    letter-spacing:3px;
+    text-shadow:0 4px 20px rgba(0,0,0,0.3);
+}
+.icon-left,.icon-right{
+    position:absolute;
+    bottom:0;
+	height: 90%;
+	width: auto;
+	opacity: 0.8;
+}
+.icon-left{left:40px;}
+.icon-right{right:40px;}
+
+/* ===== TAB ===== */
+.tabs{
+    display:flex;
+    justify-content:center;
+    gap:110px;
+    background:white;
+    border-bottom:2px solid #eee;
+}
+.tab{
+    padding:30px;
+    cursor:pointer;
+    display:flex;
+	gap:5px;
+    align-items:center;
+    font-size:28px;
+    font-weight:bold;
+}
+.tab.active{
+    color:var(--main-brown);
+    border-bottom:3px solid var(--main-brown);
+}
+
+/* ===== SECTION ===== */
+.section{display:none;padding:0px;}
+.section.active{
+    display: block;
+}
+.section.active img {
+    max-width:80%;
+    height:auto;
+    border-radius:10px;
+}
+
+/* ===== LEFT MENU ===== */
+.layout{
+    display:flex;
+    gap:40px;
+    height:100%;
+}
+.left{
+    width:240px;
+    margin-left:30px;
+}
+
+.left a{   /* đổi div → a */
+    display: block;   /* QUAN TRỌNG */
+    padding:45px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:24px;
+    font-weight:900;  /* bỏ px */
+    font-family:"Times New Roman", Times, serif;
+    text-decoration: none; /* bỏ gạch chân */
+    color: black;
+}
+
+.left a:hover,
+.left a.active{   /* đổi lại đây luôn */
+    background:#f3e2d5;
+    color:var(--main-brown);
+}
+.right{
+    flex:1;
+    background:white;
+    padding:10px 50px;
+    border-radius:20px;
+    height:100%;   /* 🔥 thêm */
+}
+
+/* ===== MINDMAP ===== */
+.mindmap{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+}
+.node{
+    width:120px;height:120px;
+    border-radius:50%;
+    background:#eee;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    cursor:pointer;
+    transition:.3s;
+}
+.node:hover{
+    transform:scale(1.1);
+    background:var(--main);
+    color:white;
+}
+
+/* ===== CARD ===== */
+.cards{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+.card{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    transition:.3s;
+}
+.card:hover{
+    transform:scale(1.05);
+    box-shadow:0 10px 20px rgba(0,0,0,0.2);
+}
+
+/* ===== STORY ===== */
+.story{
+    margin:40px 0;
+    padding:30px;
+    background:white;
+    border-radius:20px;
+    opacity:0;
+    transform:translateY(50px);
+    transition:.6s;
+}
+.story.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+/* ===== ORBIT ===== */
+.overlay{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.85);
+    display:none;
+}
+.orbit{
+    animation:spin 40s linear infinite;
+}
+.orbit img{
+    position:absolute;
+    width:80px;
+    height:80px;
+    border-radius:50%;
+}
+@keyframes spin{
+    from{transform:rotate(0)}
+    to{transform:rotate(360deg)}
+}
+.center{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    color:white;
+    text-align:center;
+    opacity:0;
+    font-size:26px;
+}
+.close{
+    position:absolute;
+    top:20px;
+    right:20px;
+    color:white;
+    cursor:pointer;
+}
+
+/* ===== THREAD ===== */
+canvas{
+    position:fixed;
+    width:100%;
+    height:100%;
+    top:0;left:0;
+    display:none;
+}
+.info{
+    position:fixed;
+    bottom:-300px;
+    left:50%;
+    transform:translateX(-50%);
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    transition:.8s;
+}
+.info.show{
+    bottom:100px;
+}
+.inner-flex{
+    display:flex;
+    gap:60px;
+    width:100%;
+    height:100%; /* 🔥 để căn giữa dọc */
+}
+
+.content-left{
+    width:55%;
+}
+
+.content-right{
+    width:45%;
+}
+
+.content-right img{
+    width:100%;
+    display:block;
+}
+/* ===== CHỈNH CHỮ ===== */
+.content-left h2{
+    font-size:52px;
+    margin-bottom:20px;
+}
+
+.content-left p{
+    font-size:25px;
+    line-height:1.8;
+	margin-bottom: 25px;
+	text-align: justify;
+}
+/* ===== NAVBAR ===== */
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 60px;
+    background:white;
+}
+
+/* logo */
+.logo{
+    font-size:22px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.logo span{
+    color:#c96f2d;
+}
+
+/* search */
+.search-box{
+    position:relative;
+}
+
+.search-box input{
+    padding:10px 40px 10px 15px;
+    border-radius:20px;
+    border:1px solid #ddd;
+    outline:none;
+    width:220px;
+}
+
+.search-box .icon{
+    position:absolute;
+    right:12px;
+    top:50%;
+    transform:translateY(-50%);
+    cursor:pointer;
+}
+
+/* ===== CHỈNH ẢNH ===== */
+.content-right{
+    display:flex;
+    justify-content:center;   /* căn giữa ngang */
+    align-items:center;       /* căn giữa dọc 🔥 */
+}
+
+.content-right img{
+    max-width:550px;
+    width:100%;
+    border-radius:16px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+
+<body>
+<div class="navbar">
+    <div class="logo">
+        🛕 <span>Chăm Culture</span>
+    </div>
+
+    <div class="back-btn" onclick="goBack()">⬅</div>
+</div>
+<div class="header">
+    <img src="../static/thapp.png" class="icon-left">
+    <h1>Tìm hiểu về dân tộc Chăm</h1>
+	<img src="../static/mua.png" class="icon-right">
+</div>
+
+<div class="tabs">
+<div class="tab active" onclick="tab(0)">🏠 Tổng quan</div>
+<div class="tab" onclick="tab(1)">🎨 Văn hóa</div>
+<div class="tab" onclick="tab(2)">🎭 Tín ngưỡng</div>
+<div class="tab" onclick="tab(3)">🌾 Đời sống</div>
+<div class="tab" onclick="tab(4)">✨ Đặc sắc</div>
+<div class="tab" onclick="tab(5)">🧵 Hiểu lầm</div>
+</div>
+<!-- ===== TỔNG QUAN ===== -->
+<div class="section active">
+    <div class="layout">
+
+        <div class="left">
+            <a href="learn.html">TỔNG QUAN</a>
+            <a href="nguon-goc.html">NGUỒN GỐC</a>
+            <a href="dan-so.html">DÂN SỐ</a>
+            <a href="ngon-ngu.html"class="active">NGÔN NGỮ</a>
+            <a href="khu-vuc.html">KHU VỰC</a>
+        </div>
+
+        <div class="right">
+            <div class="inner-flex">
+                <div class="content-left" style="width: 100%;">
+                    <h2>Ngôn ngữ</h2>
+                    <p>Ngôn ngữ của người Chăm là tiếng Chăm, thuộc nhóm ngôn ngữ Malay–Polynesia (họ Nam Đảo), nằm trong hệ ngôn ngữ Austronesian.</p>
+
+                    <p>Tiếng Chăm có lịch sử lâu đời, gắn liền với nền văn minh Champa cổ. Hiện nay, tiếng Chăm vẫn được sử dụng trong cộng đồng người Chăm, đặc biệt trong sinh hoạt hằng ngày, tín ngưỡng và lễ hội truyền thống.</p>
+
+                    <p>Ngôn ngữ này có hai nhóm chính:</p>
+
+                    <p>- Chăm Đông (Chăm Bàlamôn): chủ yếu ở Ninh Thuận, Bình Thuận.</p>
+
+
+                    <p>- Chăm Hồi giáo (Chăm Islam): một phần chịu ảnh hưởng tiếng Mã Lai – Ả Rập trong tôn giáo.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ===== VĂN HÓA ===== -->
+<div class="section">
+<div class="mindmap">
+<div class="node" onclick="show('Trang phục')">Trang phục</div>
+<div class="node" onclick="show('Ẩm thực')">Ẩm thực</div>
+<div class="node" onclick="show('Kiến trúc')">Kiến trúc</div>
+</div>
+<p id="box"></p>
+</div>
+
+<!-- ===== TÍN NGƯỠNG ===== -->
+<div class="section">
+<div class="cards">
+<div class="card">🛕 Bà La Môn</div>
+<div class="card">🌙 Bani</div>
+<div class="card">🎭 Kate</div>
+<div class="card">🌙 Ramuwan</div>
+</div>
+</div>
+
+<!-- ===== ĐỜI SỐNG ===== -->
+<div class="section">
+<div class="story">Đời sống không chỉ ăn mặc ở</div>
+<div class="story">🌾 Lao động</div>
+<div class="story">👕 Trang phục</div>
+<div class="story">🍛 Ẩm thực</div>
+<div class="story">👥 Cộng đồng</div>
+</div>
+
+<!-- ===== ĐẶC SẮC ===== -->
+<div class="section">
+<h2>Hãy nhấp vào một yếu tố</h2>
+<img src="/static/thap.jpg" width="120" onclick="orbit('thap')">
+<img src="/static/lehoi.jpg" width="120" onclick="orbit('lehoi')">
+<img src="/static/det.jpg" width="120" onclick="orbit('det')">
+</div>
+
+<!-- ===== HIỂU LẦM ===== -->
+<div class="section">
+<button onclick="thread()">Khám phá</button>
+</div>
+
+<div class="overlay" id="ov">
+<div class="orbit">
+<img src="/static/thap.jpg" style="top:10%;left:50%">
+<img src="/static/lehoi.jpg" style="top:50%;left:90%">
+<img src="/static/det.jpg" style="top:80%;left:20%">
+</div>
+<div class="center" id="text"></div>
+<div class="close" onclick="closeOv()">✕</div>
+</div>
+
+<canvas id="cv"></canvas>
+<div class="info" id="info">
+Hiểu lầm: chỉ 1 tôn giáo<br>
+Thực tế: đa dạng tín ngưỡng
+</div>
+
+<script>
+
+/* TAB */
+function tab(i){
+document.querySelectorAll(".tab").forEach((t,idx)=>t.classList.toggle("active",idx==i))
+document.querySelectorAll(".section").forEach((s,idx)=>s.classList.toggle("active",idx==i))
+}
+
+/* MINDMAP */
+function show(x){
+document.getElementById("box").innerText=x
+}
+
+/* STORY */
+window.onscroll=()=>{
+document.querySelectorAll(".story").forEach(el=>{
+if(el.getBoundingClientRect().top<window.innerHeight-100)
+el.classList.add("show")
+})
+}
+
+/* ORBIT */
+function orbit(type){
+let t=document.getElementById("text")
+document.getElementById("ov").style.display="block"
+
+if(type=="lehoi") t.innerHTML="Lễ hội → kết nối cộng đồng"
+if(type=="thap") t.innerHTML="Tháp → dấu ấn lịch sử"
+if(type=="det") t.innerHTML="Dệt → bản sắc"
+
+setTimeout(()=>t.style.opacity=1,500)
+}
+function closeOv(){
+document.getElementById("ov").style.display="none"
+}
+
+/* THREAD */
+let c=document.getElementById("cv")
+let ctx=c.getContext("2d")
+c.width=innerWidth
+c.height=innerHeight
+
+let pts=[]
+for(let i=0;i<20;i++){
+pts.push({x:Math.random()*c.width,y:Math.random()*c.height})
+}
+
+function draw(){
+ctx.clearRect(0,0,c.width,c.height)
+ctx.beginPath()
+pts.forEach(p=>ctx.lineTo(p.x,p.y))
+ctx.strokeStyle="#c96f2d"
+ctx.stroke()
+requestAnimationFrame(draw)
+}
+draw()
+
+function thread(){
+c.style.display="block"
+c.onclick=()=>{
+pts.forEach(p=>{p.x=c.width/2;p.y=c.height/2})
+setTimeout(()=>document.getElementById("info").classList.add("show"),1000)
+    }
+}
+function goBack(){
+    window.history.back();
+}
+</script>
+
+</body>
+</html>
